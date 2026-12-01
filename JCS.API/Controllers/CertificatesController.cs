@@ -9,6 +9,7 @@ using JCS.Application.DTOs.Participant;
 using JCS.Domain.Entities;
 using JCS.Domain.Enum;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.EntityFrameworkCore;
 using JCS.API.Common;
 
 namespace JCS.API.Controllers;
@@ -210,7 +211,20 @@ public class CertificatesController : ControllerBase
         var existing = await _certificateService.GetByIdAsync(id, token);
         if (existing == null) return NotFound(new { message = $"Certificate with id {id} not found." });
         if (!await CanAccessCertificateAsync(existing, token)) return Forbid();
-        var deleted = await _certificateService.DeleteAsync(id, token);
+        bool deleted;
+        try
+        {
+            deleted = await _certificateService.DeleteAsync(id, token);
+        }
+        catch (DbUpdateException)
+        {
+            // Keep database constraint failures actionable for the client.
+            // Without this, an expected FK conflict is returned as an opaque 500.
+            return Conflict(new
+            {
+                message = "This certificate cannot be removed because another record still references it. Remove the dependent record first."
+            });
+        }
         if (!deleted)
         {
             return NotFound(new { message = $"Certificate with id {id} not found." });
@@ -240,6 +254,14 @@ public class CertificatesController : ControllerBase
             }
         }
 
+        return NoContent();
+    }
+
+    [HttpPost("{id:guid}/restore")]
+    [Authorize(Roles = "SuperAdmin,GeneralAdmin")]
+    public async Task<IActionResult> RestoreCertificate(Guid id, CancellationToken token)
+    {
+        if (!await _certificateService.RestoreAsync(id, token)) return NotFound();
         return NoContent();
     }
 

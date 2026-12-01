@@ -18,6 +18,9 @@ public class Certificate
     public string? RevokedBy { get; set; }
     public DateTime? RevokedAt { get; set; }
     public string? CreatedBy { get; set; }
+    public bool IsDeleted { get; set; }
+    public DateTime? DeletedAt { get; set; }
+    public string? DeletedBy { get; set; }
     public Participant? Participant { get; set; }
     public Event? Event { get; set; }
     public CertificateTemplate? CertificateTemplate { get; set; }

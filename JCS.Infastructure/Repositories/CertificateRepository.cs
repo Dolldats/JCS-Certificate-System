@@ -20,7 +20,7 @@ public sealed class CertificateRepository : ICertificateRepository
             .Include(x => x.Participant)
             .Include(x => x.Event)
             .Include(x => x.CertificateTemplate)
-            .FirstOrDefaultAsync(x => x.Id == id, token);
+            .FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted, token);
     }
 
     public async Task<Certificate?> GetByCertificateNumberAsync(string certificateNumber, CancellationToken token = default)
@@ -29,7 +29,7 @@ public sealed class CertificateRepository : ICertificateRepository
             .Include(x => x.Participant)
             .Include(x => x.Event)
             .Include(x => x.CertificateTemplate)
-            .FirstOrDefaultAsync(x => x.CertificateNumber == certificateNumber, token);
+            .FirstOrDefaultAsync(x => x.CertificateNumber == certificateNumber && !x.IsDeleted, token);
     }
 
     public async Task<IReadOnlyCollection<Certificate>> GetAllAsync(CancellationToken token = default)
@@ -38,7 +38,7 @@ public sealed class CertificateRepository : ICertificateRepository
             .Include(x => x.Participant)
             .Include(x => x.Event)
             .Include(x => x.CertificateTemplate)
-            .OrderByDescending(x => x.GeneratedAt)
+            .Where(x => !x.IsDeleted).OrderByDescending(x => x.GeneratedAt)
             .ToListAsync(token);
     }
 
@@ -48,7 +48,7 @@ public sealed class CertificateRepository : ICertificateRepository
             .Include(x => x.Participant)
             .Include(x => x.Event)
             .Include(x => x.CertificateTemplate)
-            .Where(x => x.EventId == eventId)
+            .Where(x => x.EventId == eventId && !x.IsDeleted)
             .OrderByDescending(x => x.GeneratedAt)
             .ToListAsync(token);
     }
@@ -59,7 +59,7 @@ public sealed class CertificateRepository : ICertificateRepository
             .Include(x => x.Participant)
             .Include(x => x.Event)
             .Include(x => x.CertificateTemplate)
-            .Where(x => x.ParticipantId == participantId)
+            .Where(x => x.ParticipantId == participantId && !x.IsDeleted)
             .ToListAsync(token);
     }
 
@@ -90,7 +90,21 @@ public sealed class CertificateRepository : ICertificateRepository
             return;
         }
 
-        _context.Certificates.Remove(entity);
+        entity.IsDeleted = true;
+        entity.DeletedAt = DateTime.UtcNow;
+        entity.DeletedBy = "system";
+        _context.Certificates.Update(entity);
+        await _context.SaveChangesAsync(token);
+    }
+
+    public async Task RestoreAsync(Guid id, CancellationToken token = default)
+    {
+        var entity = await _context.Certificates.IgnoreQueryFilters().FirstOrDefaultAsync(x => x.Id == id, token);
+        if (entity == null) return;
+        entity.IsDeleted = false;
+        entity.DeletedAt = null;
+        entity.DeletedBy = null;
+        _context.Certificates.Update(entity);
         await _context.SaveChangesAsync(token);
     }
 }

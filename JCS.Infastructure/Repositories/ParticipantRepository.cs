@@ -17,25 +17,25 @@ public sealed class ParticipantRepository : IParticipantRepository
     public async Task<Participant?> GetByIdAsync(Guid id, CancellationToken token = default)
     {
         return await _context.Participants.AsNoTracking()
-            .FirstOrDefaultAsync(x => x.Id == id, token);
+            .FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted, token);
     }
 
     public async Task<IReadOnlyCollection<Participant>> GetAllAsync(CancellationToken token = default)
     {
-        return await _context.Participants.AsNoTracking().ToListAsync(token);
+        return await _context.Participants.AsNoTracking().Where(x => !x.IsDeleted).ToListAsync(token);
     }
 
     public async Task<IReadOnlyCollection<Participant>> GetByEventIdAsync(Guid eventId, CancellationToken token = default)
     {
         return await _context.Participants.AsNoTracking()
-            .Where(x => x.EventId == eventId)
+            .Where(x => x.EventId == eventId && !x.IsDeleted)
             .ToListAsync(token);
     }
 
     public async Task<Participant?> GetByEventAndMembershipIdAsync(Guid eventId, string membershipId, CancellationToken token = default)
     {
         return await _context.Participants.AsNoTracking()
-            .FirstOrDefaultAsync(x => x.EventId == eventId && x.MembershipId == membershipId, token);
+            .FirstOrDefaultAsync(x => x.EventId == eventId && x.MembershipId == membershipId && !x.IsDeleted, token);
     }
 
     public async Task AddAsync(Participant entity, CancellationToken token = default)
@@ -65,7 +65,21 @@ public sealed class ParticipantRepository : IParticipantRepository
             return;
         }
 
-        _context.Participants.Remove(entity);
+        entity.IsDeleted = true;
+        entity.DeletedAt = DateTime.UtcNow;
+        entity.DeletedBy = "system";
+        _context.Participants.Update(entity);
+        await _context.SaveChangesAsync(token);
+    }
+
+    public async Task RestoreAsync(Guid id, CancellationToken token = default)
+    {
+        var entity = await _context.Participants.IgnoreQueryFilters().FirstOrDefaultAsync(x => x.Id == id, token);
+        if (entity == null) return;
+        entity.IsDeleted = false;
+        entity.DeletedAt = null;
+        entity.DeletedBy = null;
+        _context.Participants.Update(entity);
         await _context.SaveChangesAsync(token);
     }
 }

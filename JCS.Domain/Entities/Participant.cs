@@ -20,6 +20,9 @@ public class Participant
     public string? VerificationMessage { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? VerifiedAt { get; set; }
+    public bool IsDeleted { get; set; }
+    public DateTime? DeletedAt { get; set; }
+    public string? DeletedBy { get; set; }
     public Event? Event { get; set; }
     public ICollection<Certificate> Certificates { get; set; } = new List<Certificate>();
 }

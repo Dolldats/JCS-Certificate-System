@@ -280,4 +280,10 @@ public class CertificateService : ICertificateService
         await _certificateRepository.DeleteAsync(id, token);
         return true;
     }
+
+    public async Task<bool> RestoreAsync(Guid id, CancellationToken token = default)
+    {
+        await _certificateRepository.RestoreAsync(id, token);
+        return true;
+    }
 }
