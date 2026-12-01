@@ -19,6 +19,7 @@ public class Event
     public string? OrganizationalUnit { get; set; }
     public string Status { get; set; } = "Draft";
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public string? CreatedBy { get; set; }
     public ICollection<Participant> Participants { get; set; } = new List<Participant>();
     public ICollection<Certificate> Certificates { get; set; } = new List<Certificate>();
 }

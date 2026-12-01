@@ -112,7 +112,7 @@ public class EventService : IEventService
         return resultList;
     }
 
-    public async Task<EventDto> CreateAsync(CreateEventDto dto, CancellationToken token = default)
+    public async Task<EventDto> CreateAsync(CreateEventDto dto, string? createdBy, CancellationToken token = default)
     {
         var newEvent = new Event
         {
@@ -130,7 +130,8 @@ public class EventService : IEventService
             OrganizationalLevel = dto.OrganizationalLevel,
             OrganizationalUnit = dto.OrganizationalUnit,
             Status = "Active",
-            CreatedAt = DateTime.UtcNow
+            CreatedAt = DateTime.UtcNow,
+            CreatedBy = createdBy
         };
 
         await _eventRepository.AddAsync(newEvent, token);

@@ -222,6 +222,34 @@ public class ParticipantsController : ControllerBase
         return NoContent();
     }
 
+    [HttpGet("event/{eventId:guid}/import-template")]
+    [Authorize(Roles = "SuperAdmin,GeneralAdmin,StateAdmin")]
+    public async Task<IActionResult> DownloadImportTemplate(Guid eventId, CancellationToken token)
+    {
+        var targetEvent = await _eventService.GetByIdAsync(eventId, token);
+        if (targetEvent == null) return NotFound(new { message = $"Event with id {eventId} was not found." });
+        if (User.IsInRole("GeneralAdmin") && !string.Equals(User.FindFirst("Auxiliary")?.Value, "None", StringComparison.OrdinalIgnoreCase)
+            && !string.Equals(User.FindFirst("Auxiliary")?.Value, targetEvent.Auxiliary.ToString(), StringComparison.OrdinalIgnoreCase))
+            return Forbid();
+
+        using var workbook = new XLWorkbook();
+        var sheet = workbook.Worksheets.Add("Participants");
+        var headers = new[] { "Membership ID", "Full Name", "Jamaat", "Dila", "Ilaqa", "State", "Auxiliary" };
+        for (var i = 0; i < headers.Length; i++)
+        {
+            var cell = sheet.Cell(1, i + 1);
+            cell.Value = headers[i];
+            cell.Style.Font.Bold = true;
+            cell.Style.Fill.BackgroundColor = XLColor.LightGreen;
+        }
+        sheet.Row(1).Height = 22;
+        sheet.Columns().AdjustToContents();
+        sheet.SheetView.FreezeRows(1);
+        await using var stream = new MemoryStream();
+        workbook.SaveAs(stream);
+        return File(stream.ToArray(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"event-{eventId}-participant-import-template.xlsx");
+    }
+
     [HttpPost("event/{eventId:guid}/upload-csv")]
     [Authorize(Roles = "SuperAdmin,GeneralAdmin,StateAdmin")]
     public async Task<IActionResult> UploadCsv(Guid eventId, IFormFile file, CancellationToken token)

@@ -31,6 +31,8 @@ public class EventConfiguration : IEntityTypeConfiguration<Event>
             .IsRequired()
             .HasMaxLength(50);
 
+        builder.Property(x => x.CreatedBy).HasMaxLength(100);
+
         builder.HasMany(x => x.Participants)
             .WithOne(p => p.Event)
             .HasForeignKey(p => p.EventId)

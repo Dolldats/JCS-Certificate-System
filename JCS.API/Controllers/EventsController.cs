@@ -104,7 +104,7 @@ public class EventsController : ControllerBase
             return BadRequest(new { message = "EndDate cannot be earlier than EventDate." });
         }
 
-        var result = await _eventService.CreateAsync(dto, token);
+        var result = await _eventService.CreateAsync(dto, User.GetMembershipId(), token);
         return CreatedAtAction(nameof(GetEventById), new { id = result.Id }, result);
     }
 
