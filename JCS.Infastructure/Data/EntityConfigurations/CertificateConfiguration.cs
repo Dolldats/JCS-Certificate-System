@@ -26,6 +26,8 @@ public class CertificateConfiguration : IEntityTypeConfiguration<Certificate>
         builder.Property(x => x.RevokedBy)
             .HasMaxLength(100);
 
+        builder.Property(x => x.CreatedBy).HasMaxLength(100);
+
         builder.HasOne(x => x.Participant)
             .WithMany(p => p.Certificates)
             .HasForeignKey(x => x.ParticipantId)

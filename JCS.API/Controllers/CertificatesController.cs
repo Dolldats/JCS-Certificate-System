@@ -164,7 +164,7 @@ public class CertificatesController : ControllerBase
         CertificateDto result;
         try
         {
-            result = await _certificateService.CreateAsync(dto, token);
+            result = await _certificateService.CreateAsync(dto, User.GetMembershipId(), token);
         }
         catch (InvalidOperationException exception)
         {

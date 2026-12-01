@@ -11,5 +11,6 @@ public class AuditLog
     public string? EntityName { get; set; }
     public string? EntityId { get; set; }
     public DateTime PerformedAt { get; set; } = DateTime.UtcNow;
+    public string? OwnerMembershipId { get; set; }
     public string? Details { get; set; }
 }

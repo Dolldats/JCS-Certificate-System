@@ -27,5 +27,7 @@ public class AuditLogConfiguration : IEntityTypeConfiguration<AuditLog>
 
         builder.Property(x => x.EntityId)
             .HasMaxLength(100);
+
+        builder.Property(x => x.OwnerMembershipId).HasMaxLength(100);
     }
 }

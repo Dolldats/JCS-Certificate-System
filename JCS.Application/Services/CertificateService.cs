@@ -169,7 +169,7 @@ public class CertificateService : ICertificateService
         return resultList;
     }
 
-    public async Task<CertificateDto> CreateAsync(CreateCertificateDto dto, CancellationToken token = default)
+    public async Task<CertificateDto> CreateAsync(CreateCertificateDto dto, string? createdBy, CancellationToken token = default)
     {
         var participantCertificates = await _certificateRepository.GetByParticipantIdAsync(dto.ParticipantId, token);
         if (participantCertificates.Any(x => x.EventId == dto.EventId && x.Status != CertificateStatus.Revoked))
@@ -190,7 +190,8 @@ public class CertificateService : ICertificateService
             CertificateTemplateId = dto.CertificateTemplateId,
             CertificateType = dto.CertificateType,
             Status = CertificateStatus.Generated,
-            GeneratedAt = DateTime.UtcNow
+            GeneratedAt = DateTime.UtcNow,
+            CreatedBy = createdBy
         };
 
         await _certificateRepository.AddAsync(certificate, token);

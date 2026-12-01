@@ -72,6 +72,7 @@ public class AuditActionFilter : IAsyncActionFilter
             Id = Guid.NewGuid(),
             Action = action,
             PerformedBy = performedBy,
+            OwnerMembershipId = membershipId,
             Auxiliary = auxiliary,
             EntityName = entityName,
             EntityId = entityId,
