@@ -214,4 +214,10 @@ public class ParticipantService : IParticipantService
         await _participantRepository.DeleteAsync(id, token);
         return true;
     }
+
+    public async Task<bool> RestoreAsync(Guid id, CancellationToken token = default)
+    {
+        await _participantRepository.RestoreAsync(id, token);
+        return true;
+    }
 }

@@ -222,6 +222,14 @@ public class ParticipantsController : ControllerBase
         return NoContent();
     }
 
+    [HttpPost("{id:guid}/restore")]
+    [Authorize(Roles = "SuperAdmin,GeneralAdmin,StateAdmin")]
+    public async Task<IActionResult> RestoreParticipant(Guid id, CancellationToken token)
+    {
+        if (!await _participantService.RestoreAsync(id, token)) return NotFound();
+        return NoContent();
+    }
+
     [HttpGet("event/{eventId:guid}/import-template")]
     [Authorize(Roles = "SuperAdmin,GeneralAdmin,StateAdmin")]
     public async Task<IActionResult> DownloadImportTemplate(Guid eventId, CancellationToken token)

@@ -10,4 +10,5 @@ public interface IParticipantService
     Task<ParticipantDto> CreateAsync(CreateParticipantDto dto, CancellationToken token = default);
     Task<ParticipantDto?> UpdateAsync(Guid id, UpdateParticipantDto dto, CancellationToken token = default);
     Task<bool> DeleteAsync(Guid id, CancellationToken token = default);
+    Task<bool> RestoreAsync(Guid id, CancellationToken token = default);
 }

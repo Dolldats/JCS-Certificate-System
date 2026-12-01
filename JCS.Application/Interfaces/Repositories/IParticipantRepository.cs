@@ -12,4 +12,5 @@ public interface IParticipantRepository
     Task AddRangeAsync(IEnumerable<Participant> entities, CancellationToken token = default);
     Task UpdateAsync(Participant entity, CancellationToken token = default);
     Task DeleteAsync(Guid id, CancellationToken token = default);
+    Task RestoreAsync(Guid id, CancellationToken token = default);
 }

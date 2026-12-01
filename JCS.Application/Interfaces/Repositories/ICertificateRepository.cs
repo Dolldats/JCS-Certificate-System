@@ -13,4 +13,5 @@ public interface ICertificateRepository
     Task AddRangeAsync(IEnumerable<Certificate> entities, CancellationToken token = default);
     Task UpdateAsync(Certificate entity, CancellationToken token = default);
     Task DeleteAsync(Guid id, CancellationToken token = default);
+    Task RestoreAsync(Guid id, CancellationToken token = default);
 }

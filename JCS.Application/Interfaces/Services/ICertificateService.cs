@@ -11,4 +11,5 @@ public interface ICertificateService
     Task<CertificateDto> CreateAsync(CreateCertificateDto dto, string? createdBy, CancellationToken token = default);
     Task<CertificateDto?> UpdateAsync(Guid id, UpdateCertificateDto dto, CancellationToken token = default);
     Task<bool> DeleteAsync(Guid id, CancellationToken token = default);
+    Task<bool> RestoreAsync(Guid id, CancellationToken token = default);
 }
